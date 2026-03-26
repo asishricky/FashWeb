@@ -1,8 +1,15 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from database import engine
+from models import Base
+from auth import router as auth_router
 
 app = FastAPI()
 
+# Create database tables
+Base.metadata.create_all(bind=engine)
+
+# CORS configuration
 origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
@@ -16,6 +23,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Include authentication routes
+app.include_router(auth_router)
+
+# Root endpoint
 @app.get("/")
-def home():
-    return {"message": "connected"}
+def root():
+    return {"message": "Backend running"}
